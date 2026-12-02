@@ -27,6 +27,10 @@ jobs:
             $exe
             $exe --help
           done
+      - name: Unit test (output order of less-informative sequences)
+        run: |
+          cmake --build build --target cmaple_lessinfoorder_test
+          ./build/unittest/cmaple_lessinfoorder_test
       - name: Package
         id: package
         run: |
@@ -66,6 +70,10 @@ jobs:
             $exe
             $exe --help
           done
+      - name: Unit test (output order of less-informative sequences)
+        run: |
+          cmake --build build --target cmaple_lessinfoorder_test
+          ./build/unittest/cmaple_lessinfoorder_test
       - name: Package
         id: package
         run: |
@@ -124,6 +132,10 @@ jobs:
             $exe
             $exe --help
           done
+      - name: Unit test (output order of less-informative sequences)
+        run: |
+          cmake --build build --target cmaple_lessinfoorder_test
+          ./build/unittest/cmaple_lessinfoorder_test
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
@@ -173,6 +185,10 @@ jobs:
             $exe
             $exe --help
           done
+      - name: Unit test (output order of less-informative sequences)
+        run: |
+          cmake --build build --target cmaple_lessinfoorder_test
+          ./build/unittest/cmaple_lessinfoorder_test
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
