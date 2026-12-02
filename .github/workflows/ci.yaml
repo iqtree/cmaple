@@ -93,7 +93,7 @@ jobs:
 
   build-macos-14:
     name: macOS ARM64 (Apple Silicon)
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -199,7 +199,7 @@ jobs:
 
   build-macos-universal:
     name: macOS Universal (ARM64 + x86-64)
-    runs-on: macos-14
+    runs-on: macos-15
     needs:
       - build-macos-14
       - build-macos-intel
