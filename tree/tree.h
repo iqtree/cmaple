@@ -1821,6 +1821,33 @@ bool isDiffFromOrigPlacement(
      */
     std::string exportStringAltBranch(const AltBranch& alt_branch);
 
+    /**
+     Get the less-informative sequences of a leaf in the order in which they
+     are written to ALL outputs (the tree string in NEWICK/NEXUS/MAT format,
+     the taxlabels in NEXUS format, and the rows of the TSV file):
+     - (default) first the sequences identical to the leaf, then the others,
+     each block in a pseudo-random order, which is determined only by the
+     seed number (params->ran_seed) and the names of the sequences, see
+     orderLessInfoSeqsForOutput() in utils/lessinfoorder.h. Identical
+     sequences come first so that a tree read with --sprta
+     --sprta-zero-branch merges all of them again (see
+     collapseAllZeroLeave()). If the alignment is no longer attached to
+     this tree (users re-read it), all sequences form one block;
+     - the order in which they are stored if params->shuffle_less_info_seqs
+     is FALSE.
+     This function returns a copy. The list stored at the leaf is never
+     changed (the leaf is const), because expandTreeByOneLessInfoSeq() takes
+     the last item of that list, which affects branch lengths and branch
+     supports. It reads the sequences of the alignment (via
+     Sequence::getLowerLhVector()), so, like other functions of the tree, it
+     must not run at the same time as another operation on the same
+     alignment.
+     @param[in] leaf a leaf
+     @return the less-informative sequences of the leaf in the output order
+     */
+    std::vector<cmaple::NumSeqsType> getLessInfoSeqsForOutput(
+        const PhyloNode& leaf) const;
+
   /**
    Read an input tree from a stream
    @return TRUE if the tree contains any branch without a length

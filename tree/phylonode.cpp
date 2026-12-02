@@ -159,6 +159,11 @@ std::vector<NumSeqsType>& cmaple::PhyloNode::getLessInfoSeqs() {
   return data_.leaf_.less_info_seqs_;
 }
 
+const std::vector<NumSeqsType>& cmaple::PhyloNode::getLessInfoSeqs() const {
+  assert(!is_internal_);
+  return data_.leaf_.less_info_seqs_;
+}
+
 void cmaple::PhyloNode::addLessInfoSeqs(NumSeqsType seq_name_index) {
   assert(!is_internal_);
   data_.leaf_.less_info_seqs_.push_back(seq_name_index);
@@ -219,14 +224,22 @@ const std::string cmaple::PhyloNode::exportString(
     const bool print_internal_id,
     const bool show_branch_supports,
     const bool print_sprta_less_info_seq,
-    const std::string& annotation_str) {
+    const std::string& annotation_str,
+    const std::vector<NumSeqsType>* ordered_less_info_seqs) {
   if (!isInternal()) {
     string length_str = getUpperLength() <= 0
                             ? "0"
                             : convertDoubleToString(getUpperLength(), 12);
+    // the minor sequences in the order in which they are written: the order
+    // given by the caller (if any), otherwise the stored order.
+    // NOTE: never reorder the stored list here, because
+    // Tree::expandTreeByOneLessInfoSeq() takes the last item of that list
+    assert(!ordered_less_info_seqs ||
+           ordered_less_info_seqs->size() == getLessInfoSeqs().size());
+    const std::vector<NumSeqsType>& less_info_seqs =
+        ordered_less_info_seqs ? *ordered_less_info_seqs : getLessInfoSeqs();
     // without minor sequences -> simply return node's name and its branch
     // length
-    std::vector<NumSeqsType>& less_info_seqs = getLessInfoSeqs();
     const std::vector<NumSeqsType>::size_type num_less_info_seqs = less_info_seqs.size();
     if (num_less_info_seqs == 0) {
       return seq_names[getSeqNameIndex()] + ":" + length_str + annotation_str;

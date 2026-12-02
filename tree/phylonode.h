@@ -223,8 +223,17 @@ class PhyloNode {
 
   /**
    Get the list of less-informative-sequences
+   NOTE: the order of this list matters, because
+   Tree::expandTreeByOneLessInfoSeq() takes its last item. Code that writes
+   the list to an output must not reorder it; it must use
+   Tree::getLessInfoSeqsForOutput() instead.
    */
   std::vector<cmaple::NumSeqsType>& getLessInfoSeqs();
+
+  /**
+   Get the list of less-informative-sequences (read-only)
+   */
+  const std::vector<cmaple::NumSeqsType>& getLessInfoSeqs() const;
 
   /**
    Add less-informative-sequence
@@ -281,14 +290,21 @@ class PhyloNode {
   // std::vector<Index> getNeighborIndexes(cmaple::MiniIndex mini_index) const;
 
   /**
-   Export string: name + branch length
+   Export string: name + branch length.
+   If this leaf has less-informative sequences, the leaf itself is written
+   first, followed by those sequences in the order of ordered_less_info_seqs
+   (which must hold the same sequences as getLessInfoSeqs()). If
+   ordered_less_info_seqs is null, they are written in the stored order.
+   The stored list is never changed.
    */
   const std::string exportString(const bool binary,
                                  const std::vector<std::string>& seq_names,
                                  const bool print_internal_id,
                                  const bool show_branch_supports,
                                  const bool print_sprta_less_info_seq,
-                                 const std::string& annotation_str);
+                                 const std::string& annotation_str,
+                                 const std::vector<cmaple::NumSeqsType>*
+                                     ordered_less_info_seqs = nullptr);
 };
 
 /** An intermediate data structure to store data for calculating aLRT-SH  */

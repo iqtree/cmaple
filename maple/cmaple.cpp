@@ -220,6 +220,16 @@ void cmaple::runCMAPLE(cmaple::Params &params)
                     << "Tree log likelihood: " << tree.computeLh() << std::endl;
         }
 
+        // Tell users how less-informative sequences are ordered in the output files
+        if (params.shuffle_less_info_seqs && cmaple::verbose_mode > cmaple::VB_QUIET) {
+          std::cout << "NOTE: In the output files, sequences that are identical to (or "
+                       "less informative than) another sequence are written after that "
+                       "sequence in a random order. Use `--seed " << params.ran_seed
+                    << "` to reproduce this order, or `--no-shuffle-less-info-seqs` "
+                       "to write them in the order in which they were added."
+                    << std::endl;
+        }
+
         // Show model parameters
         if (cmaple::verbose_mode > cmaple::VB_QUIET)
         {
