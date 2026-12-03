@@ -31,6 +31,25 @@ jobs:
         run: |
           cmake --build build --target cmaple_lessinfoorder_test
           ./build/unittest/cmaple_lessinfoorder_test
+      - name: Test a run of N longer than 32,767 sites
+        run: |
+          python3 - <<'EOF'
+          import random
+          random.seed(1)
+          L = 50000
+          ref = [random.choice("ACGT") for _ in range(L)]
+          with open("long_n.fa", "w") as f:
+              for i in range(6):
+                  s = ref[:]
+                  for p in random.sample(range(L), 20):
+                      s[p] = random.choice([c for c in "ACGT" if c != ref[p]])
+                  if i == 0:
+                      s[5000:45000] = "N" * 40000
+                  f.write(">seq%d\n%s\n" % (i, "".join(s)))
+          EOF
+          ./build/cmaple -aln long_n.fa -pre long_n
+          test -s long_n.treefile
+          cat long_n.treefile
       - name: Package
         id: package
         run: |
@@ -74,6 +93,25 @@ jobs:
         run: |
           cmake --build build --target cmaple_lessinfoorder_test
           ./build/unittest/cmaple_lessinfoorder_test
+      - name: Test a run of N longer than 32,767 sites
+        run: |
+          python3 - <<'EOF'
+          import random
+          random.seed(1)
+          L = 50000
+          ref = [random.choice("ACGT") for _ in range(L)]
+          with open("long_n.fa", "w") as f:
+              for i in range(6):
+                  s = ref[:]
+                  for p in random.sample(range(L), 20):
+                      s[p] = random.choice([c for c in "ACGT" if c != ref[p]])
+                  if i == 0:
+                      s[5000:45000] = "N" * 40000
+                  f.write(">seq%d\n%s\n" % (i, "".join(s)))
+          EOF
+          ./build/cmaple -aln long_n.fa -pre long_n
+          test -s long_n.treefile
+          cat long_n.treefile
       - name: Package
         id: package
         run: |
@@ -136,6 +174,25 @@ jobs:
         run: |
           cmake --build build --target cmaple_lessinfoorder_test
           ./build/unittest/cmaple_lessinfoorder_test
+      - name: Test a run of N longer than 32,767 sites
+        run: |
+          python3 - <<'EOF'
+          import random
+          random.seed(1)
+          L = 50000
+          ref = [random.choice("ACGT") for _ in range(L)]
+          with open("long_n.fa", "w") as f:
+              for i in range(6):
+                  s = ref[:]
+                  for p in random.sample(range(L), 20):
+                      s[p] = random.choice([c for c in "ACGT" if c != ref[p]])
+                  if i == 0:
+                      s[5000:45000] = "N" * 40000
+                  f.write(">seq%d\n%s\n" % (i, "".join(s)))
+          EOF
+          ./build/cmaple -aln long_n.fa -pre long_n
+          test -s long_n.treefile
+          cat long_n.treefile
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
@@ -189,6 +246,25 @@ jobs:
         run: |
           cmake --build build --target cmaple_lessinfoorder_test
           ./build/unittest/cmaple_lessinfoorder_test
+      - name: Test a run of N longer than 32,767 sites
+        run: |
+          python3 - <<'EOF'
+          import random
+          random.seed(1)
+          L = 50000
+          ref = [random.choice("ACGT") for _ in range(L)]
+          with open("long_n.fa", "w") as f:
+              for i in range(6):
+                  s = ref[:]
+                  for p in random.sample(range(L), 20):
+                      s[p] = random.choice([c for c in "ACGT" if c != ref[p]])
+                  if i == 0:
+                      s[5000:45000] = "N" * 40000
+                  f.write(">seq%d\n%s\n" % (i, "".join(s)))
+          EOF
+          ./build/cmaple -aln long_n.fa -pre long_n
+          test -s long_n.treefile
+          cat long_n.treefile
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
