@@ -1,5 +1,6 @@
 #include "tree.h"
 #include "../model/model_dna_rate_variation.h"
+#include "../utils/lessinfoorder.h"
 
 #include <utils/matrix.h>
 #include <cassert>
@@ -1687,6 +1688,65 @@ std::string cmaple::Tree::exportStringAltBranch(const AltBranch& alt_branch)
     return seq_names[alt_node.getSeqNameIndex()] + ":" + convertDoubleToString(alt_branch.lh, 5);
 }
 
+std::vector<NumSeqsType> cmaple::Tree::getLessInfoSeqsForOutput(
+    const PhyloNode& leaf) const {
+  // NOTE: the list stored at the leaf must keep its order, because
+  // expandTreeByOneLessInfoSeq() takes its last item -> only a copy is
+  // reordered (the leaf is const, so the compiler enforces this)
+  const std::vector<NumSeqsType>& stored_seqs = leaf.getLessInfoSeqs();
+
+  // nothing to reorder, or users want to keep the stored order
+  if (stored_seqs.size() < 2 || !params->shuffle_less_info_seqs) {
+    return stored_seqs;
+  }
+
+  // split the list into two blocks: the sequences identical to the leaf, then
+  // the others (less informative than the leaf). When a tree is read with
+  // --sprta --sprta-zero-branch, only identical sequences are merged, and
+  // merging a zero-length ladder stops at its first tip that is not identical
+  // (collapseAllZeroLeave()), so all identical sequences must come first.
+  // Use the same test as collapseAllZeroLeave(): the lower likelihood vectors
+  // from the alignment, compared with check_ident_only = true.
+  // NOTE: the sequences are known only while the alignment is attached to
+  // this tree; after users re-read the alignment (Alignment::read() detaches
+  // all trees), keep a single block
+  std::vector<NumSeqsType> identical_seqs;
+  std::vector<NumSeqsType> other_seqs;
+  if (aln && aln->attached_trees.find(const_cast<cmaple::Tree*>(this)) !=
+                 aln->attached_trees.end()) {
+    const PositionType seq_length =
+        static_cast<PositionType>(aln->ref_seq.size());
+    const std::unique_ptr<SeqRegions> leaf_regions =
+        aln->data[leaf.getSeqNameIndex()].getLowerLhVector(
+            aln->ref_seq, aln->num_states, aln->getSeqType());
+    for (const NumSeqsType seq : stored_seqs) {
+      const std::unique_ptr<SeqRegions> seq_regions =
+          aln->data[seq].getLowerLhVector(aln->ref_seq, aln->num_states,
+                                          aln->getSeqType());
+      if (leaf_regions->compareWithSample(*seq_regions, seq_length, aln,
+                                          true) == 1) {
+        identical_seqs.push_back(seq);
+      } else {
+        other_seqs.push_back(seq);
+      }
+    }
+  } else {
+    other_seqs = stored_seqs;
+  }
+
+  // each block in a pseudo-random order, which depends only on the seed
+  // number and the names of the sequences
+  std::vector<NumSeqsType> ordered_seqs;
+  std::vector<NumSeqsType> ordered_others;
+  cmaple::orderLessInfoSeqsForOutput(identical_seqs, seq_names,
+                                     params->ran_seed, ordered_seqs);
+  cmaple::orderLessInfoSeqsForOutput(other_seqs, seq_names, params->ran_seed,
+                                     ordered_others);
+  ordered_seqs.insert(ordered_seqs.end(), ordered_others.begin(),
+                      ordered_others.end());
+  return ordered_seqs;
+}
+
 std::string cmaple::Tree::exportNodeString(const bool is_newick_format,
                                            const bool binary,
                                            const NumSeqsType node_vec_index,
@@ -1829,7 +1889,10 @@ std::string cmaple::Tree::exportNodeString(const bool is_newick_format,
 
   // if it's a leaf
   if (!node.isInternal()) {
-    return node.exportString(binary, seq_names, print_internal_id, show_branch_supports, params->print_SPRTA_less_info_seqs, annotation_str);
+    // the less-info seqs (if any) of this leaf are written in the output order
+    const std::vector<NumSeqsType> ordered_seqs =
+        getLessInfoSeqsForOutput(node);
+    return node.exportString(binary, seq_names, print_internal_id, show_branch_supports, params->print_SPRTA_less_info_seqs, annotation_str, &ordered_seqs);
     // if it's an internal node
   } else {
       // init internal name (if necessary)
@@ -2285,7 +2348,9 @@ std::string cmaple::Tree::exportNexus(const bool binary,
             // also add less-info seqs
             if (node.getLessInfoSeqs().size())
             {
-                for (auto& seq_name_index: node.getLessInfoSeqs())
+                // (in the same order as in the tree string)
+                for (const NumSeqsType seq_name_index:
+                     getLessInfoSeqsForOutput(node))
                     list_leaf_names += "\t" + seq_names[seq_name_index] + "\n";
             }
         }
@@ -13551,7 +13616,9 @@ string cmaple::Tree::exportTsvContent()
                     + "\t" + root_support + "\t" + support_class + "\t0\t" + support_to + "\n";
                 
                 // add a row for each less-info seq
-                for (auto& seq_name_index: node.getLessInfoSeqs())
+                // (in the same order as in the tree files)
+                for (const NumSeqsType seq_name_index:
+                     getLessInfoSeqsForOutput(node))
                 {
                     content += seq_names[seq_name_index]
                         + "\t" + minor_seqs_clade + "\t" + support_score_str

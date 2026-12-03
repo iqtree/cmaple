@@ -638,6 +638,7 @@ cmaple::Params::Params() {
   local_refs = true;
   deep_long_bl_search = false;
   deep_long_bl_search_thresh = 0;
+  shuffle_less_info_seqs = true;
 
   // initialize random seed based on current time
   struct timeval tv;
@@ -784,6 +785,14 @@ auto cmaple::ParamsBuilder::withLocalRef(
     
     // return
     return *this;
+}
+
+auto cmaple::ParamsBuilder::withShuffleLessInfoSeqs(const bool& shuffle)
+    -> cmaple::ParamsBuilder& {
+  params_ptr->shuffle_less_info_seqs = shuffle;
+
+  // return
+  return *this;
 }
 
 std::unique_ptr<cmaple::Params> cmaple::ParamsBuilder::build() {
@@ -1392,6 +1401,13 @@ void cmaple::parseArg(int argc, char* argv[], Params& params) {
         }
         continue;
       }
+      if (strcmp(argv[cnt], "--no-shuffle-less-info-seqs") == 0 ||
+          strcmp(argv[cnt], "-no-shuffle-less-info-seqs") == 0) {
+        // write less-informative sequences in the order they are stored
+        params.shuffle_less_info_seqs = false;
+
+        continue;
+      }
       if (strcmp(argv[cnt], "-nt") == 0 || strcmp(argv[cnt], "-c") == 0 ||
           strcmp(argv[cnt], "-T") == 0 || strcmp(argv[cnt], "--threads") == 0) {
         cnt++;
@@ -1665,7 +1681,21 @@ void cmaple::usage_cmaple() {
       << "  --estimate-MAT       Write a mutation-annotated tree (MAT) to " << endl
       << "                       nexus file."
       << endl
-      << "  --seed <NUM>         Set a seed number for random generators."
+      << "  --seed <NUM>         Set a seed number for random generators"
+      << endl
+      << "                       (aLRT-SH replicates; the random output order"
+      << endl
+      << "                       of less-informative sequences)." << endl
+      << "  --no-shuffle-less-info-seqs" << endl
+      << "                       Write the sequences that are identical to (or"
+      << endl
+      << "                       less informative than) another sequence, i.e."
+      << endl
+      << "                       the zero-length tips next to it, in the order"
+      << endl
+      << "                       they were added. By default, they are written"
+      << endl
+      << "                       in a random order (see `--seed`)."
       << endl
       << "  -v <MODE>            Set the verbose mode "
          "(QUIET/MIN/MED/MAX/DEBUG)."

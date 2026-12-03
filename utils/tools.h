@@ -646,7 +646,9 @@ class Params {
   /**
   * A seed number for random generators. Default: the clock of the PC. Be
   careful! To make the results reproducible, users should specify the seed
-  number.
+  number. It is used for (1) the replicates of aLRT-SH and (2) the order in
+  which less-informative sequences are written to the outputs (see
+  shuffle_less_info_seqs).
   */
   uint64_t ran_seed;
 
@@ -822,6 +824,18 @@ class Params {
      */
     RealNumType deep_long_bl_search_thresh;
 
+    /**
+     * TRUE to write the less-informative sequences of a leaf (i.e., the
+     * sequences that are identical to, or less informative than, that leaf;
+     * they are written as zero-length tips next to it) in a pseudo-random
+     * order in all outputs: those identical to the leaf first, then the
+     * others, each block in an order determined by ran_seed and the sequence
+     * names. FALSE to write them in the order in which they are stored
+     * (the order in which they were added to that leaf).
+     * Default: TRUE
+     */
+    bool shuffle_less_info_seqs;
+
   /*
       TRUE to log debugging
    */
@@ -844,7 +858,9 @@ class ParamsBuilder {
 
   /*! \brief Specify a seed number for random generators. Default: the clock of
    * the PC. Be careful! To make the results reproducible, users should specify
-   * the seed number.
+   * the seed number. The seed number is used for the replicates of aLRT-SH
+   * and for the order in which less-informative sequences are written when a
+   * tree is exported (see withShuffleLessInfoSeqs()).
    * @param[in] seed A non-negative number
    * @return A reference to the ParamsBuilder instance
    * @throw std::invalid\_argument if seed is negative
@@ -961,6 +977,24 @@ class ParamsBuilder {
      * @return A reference to the ParamsBuilder instance
      */
     ParamsBuilder& withLocalRef(const bool& use_local_ref);
+
+    /*! \brief Set the flag to write less-informative sequences in a
+     * pseudo-random order when a tree is exported. Default: TRUE
+     *
+     * A sequence that is identical to, or less informative than, a sequence S
+     * already in the tree is not placed as a node of its own: it is written
+     * as a zero-length tip next to S (S first). If this flag is TRUE, the
+     * zero-length tips next to S are written in a pseudo-random order: those
+     * identical to S first, then the others, each block in an order
+     * determined only by the seed number (see withRandomSeed()) and the
+     * sequence names. The same seed number gives the same order in every
+     * export (NEWICK, NEXUS, TSV), regardless of the number of threads. If it
+     * is FALSE, they are written in the order in which they were added to S.
+     * @param[in] shuffle TRUE to write less-informative sequences in a
+     * pseudo-random order
+     * @return A reference to the ParamsBuilder instance
+     */
+    ParamsBuilder& withShuffleLessInfoSeqs(const bool& shuffle);
 
   /*! \brief Build the Params object after initializing parameters
    * @return a unique pointer to an instance of Params

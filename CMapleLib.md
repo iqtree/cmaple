@@ -73,6 +73,14 @@ In your project directory, run
     		// Execute existing methods (e.g., IQ-TREE, RAXML, PHYML) to analyse this alignment
     	}
 
+
+## Order of less-informative sequences in the exported tree
+
+A sequence that is identical to, or less informative than, a sequence `S` already in the tree is not placed as a node of its own. In the exported tree, it is written as a zero-length tip next to `S`: a polytomy `(S:0,a:0,b:0)` in a multifurcating tree (`MUL_TREE`), a ladder `((S:0,a:0):0,b:0)` in a bifurcating tree (`BIN_TREE`). `S` is always written first. By default, the other tips (`a` and `b` above) are written in a pseudo-random order.
+<br> - Tips identical to `S` come first, then the less informative ones. Within each of these two blocks, the order depends only on the seed number and the sequence names. With the same seed number, all exports of a tree (`exportNewick()`, `exportNexus()`) show the same order, regardless of the number of threads. Exporting never changes the tree, so within one run the tree, its likelihood and the branch supports do not depend on this order.
+<br> - By default, the seed number is taken from the clock. To make the order reproducible, set it with `cmaple::ParamsBuilder().withRandomSeed(<seed>).build()` and pass the result to the constructor of `cmaple::Tree`.
+<br> - To write those tips in the order in which they were added to the tree (as earlier versions did), use `cmaple::ParamsBuilder().withShuffleLessInfoSeqs(false).build()`.
+
 ## Tips for Debugging
 CMAPLE outputs debugging messages to the standard output `std::cout`. One could control the amount of those messages via setting `cmaple::verbose_mode` to one of the following values.
 <br> - `VB_QUIET`: no messages except errors.
